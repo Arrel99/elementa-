@@ -11,7 +11,7 @@ const GAME_VERSION := "0.3.0"
 ## Masukkan URL server WebSocket relay (mis. "wss://elementa-relay.onrender.com")
 ## agar 2 pemain bisa bermain dari jaringan internet berbeda hanya dengan kode room!
 ## Lihat panduan singkat 2 menit di folder `server/README.md`.
-const RELAY_URL := ""
+const RELAY_URL := "wss://elementa-o65x.onrender.com/"
 
 signal opponent_joined
 signal opponent_left
