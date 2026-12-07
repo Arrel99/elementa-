@@ -105,14 +105,17 @@ func _ready() -> void:
 	$RevealPopup.resolved.connect(_on_spektrometer_resolved)
 	multiplayer.peer_disconnected.connect(_on_peer_gone)
 	multiplayer.server_disconnected.connect(_on_server_gone)
+	Net.game_action_received.connect(_on_online_action)
+	Net.game_view_received.connect(receive_view)
+	Net.game_error_received.connect(show_error)
+	Net.opponent_left.connect(_on_online_peer_gone)
 	_setup_timer()
 	_ai_timer.one_shot = true
 	_ai_timer.timeout.connect(_on_ai_step)
 	add_child(_ai_timer)
 
-	# Godot memakai OfflineMultiplayerPeer saat tidak ada jaringan, dan peer
-	# itu melaporkan is_server() = true. Deteksi tipe peer-nya lebih dulu.
-	var offline := multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+	# Deteksi apakah ini pertandingan multiplayer aktif (Online Relay / LAN ENet)
+	var offline := not Net.is_multiplayer_active()
 	if vs_ai or (offline and not local_test):
 		# Mode VS. AI: Pemain 0 = Kamu, Pemain 1 = AI.
 		vs_ai = true
@@ -123,12 +126,12 @@ func _ready() -> void:
 		# Mode uji lokal satu layar: dua pemain bergantian.
 		Net.local_test = true
 		start_as_host()
-	elif multiplayer.is_server():
+	elif Net.is_match_host():
 		if not Net.client_loaded:
 			await Net.client_ready          # tunggu klien selesai memuat scene
 		start_as_host()
 	else:
-		Net.game_loaded.rpc_id(1)           # klien memberi tahu host: scene sudah siap
+		Net.send_game_loaded()              # klien memberi tahu host: scene sudah siap
 
 func _process(delta: float) -> void:
 	if _drag_ghost != null and is_instance_valid(_drag_ghost):
@@ -142,7 +145,7 @@ func _process(delta: float) -> void:
 	# Sistem jam catur 15 menit per pemain (hanya berjalan setelah koin flip selesai)
 	var in_coin: bool = not view.get("coin_phase", {}).is_empty()
 	if not view.is_empty() and int(view.winner) == -2 and not in_coin:
-		if state != null and (vs_ai or local_test or multiplayer.is_server()):
+		if state != null and (vs_ai or local_test or Net.is_match_host()):
 			if state.tick_clock(delta):
 				_broadcast()
 				return
@@ -265,8 +268,10 @@ func submit(action: Dictionary) -> void:
 			elif String(state.coin_phase.get("stage", "")) == "pick_order":
 				actor = int(state.coin_phase.get("winner", 0))
 		_handle(1 if actor == 0 else 2, action)
-	elif multiplayer.is_server():
+	elif Net.is_match_host():
 		_handle(1, action)
+	elif Net.online_mode:
+		Net.send_action_online(action)
 	else:
 		request_action.rpc_id(1, action)
 
@@ -295,11 +300,13 @@ func _handle(sender_id: int, a: Dictionary) -> void:
 	if err != "":
 		if sender_id == 1 or local_test:
 			show_error(err)
+		elif Net.online_mode:
+			Net.send_error_online(err)
 		else:
 			show_error.rpc_id(sender_id, err)
 		return
 	_broadcast()
-	if not local_test and not vs_ai and multiplayer.is_server() and state.winner == -2:
+	if not local_test and not vs_ai and Net.is_match_host() and state.winner == -2:
 		turn_timer.start(60)
 
 @rpc("authority", "call_remote", "reliable")
@@ -323,8 +330,11 @@ func _broadcast() -> void:
 		render(state.view_for(state.current))   # layar menampilkan sudut pandang pemain aktif
 		return
 	render(state.view_for(0))
-	for id in multiplayer.get_peers():
-		receive_view.rpc_id(id, state.view_for(1))
+	if Net.online_mode:
+		Net.send_view_online(state.view_for(1))
+	else:
+		for id in multiplayer.get_peers():
+			receive_view.rpc_id(id, state.view_for(1))
 
 func _schedule_ai_if_needed() -> void:
 	if not vs_ai or state == null or state.winner != -2:
@@ -1088,6 +1098,18 @@ func _setup_timer() -> void:
 			_broadcast())
 	add_child(turn_timer)
 
+func _on_online_action(action: Dictionary) -> void:
+	if Net.is_match_host() and state != null:
+		_handle(2, action)
+
+func _on_online_peer_gone() -> void:
+	if not Net.online_mode:
+		return
+	if Net.is_host_role:
+		_on_peer_gone(2)
+	else:
+		_on_server_gone()
+
 func _on_peer_gone(_id: int) -> void:      # terpicu di host saat klien keluar
 	if state and state.winner == -2:
 		state.winner = my_index            # host menang WO
@@ -1097,4 +1119,5 @@ func _on_peer_gone(_id: int) -> void:      # terpicu di host saat klien keluar
 
 func _on_server_gone() -> void:            # terpicu di klien saat host hilang
 	multiplayer.multiplayer_peer = null
+	Net.reset()
 	get_tree().change_scene_to_file("res://scenes/screens/main_menu.tscn")

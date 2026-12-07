@@ -234,7 +234,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.60, 0.69, 0.77, 1)
 theme_override_font_sizes/font_size = 15
-text = "WIFI / HOTSPOT YANG SAMA"
+text = "MAIN BERDUA DENGAN KODE ROOM"
 horizontal_alignment = 1
 
 [node name="Divider" type="Panel" parent="CenterWrap/V/Header"]
@@ -303,15 +303,7 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.70, 0.76, 0.83, 1)
 theme_override_font_sizes/font_size = 14
-text = "Tekan \"Buat Room\", lalu bagikan kodenya."
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="IpLabel" type="Label" parent="CenterWrap/V/Panels/HostBox/HostV"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.50, 0.58, 0.66, 1)
-theme_override_font_sizes/font_size = 12
-text = ""
+text = "Tekan \"Buat Room\", lalu bagikan kodenya ke lawan."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -381,48 +373,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_status")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.85, 0.91, 1)
 theme_override_font_sizes/font_size = 15
-text = "Mencari room di WiFi ini..."
+text = "Buat room atau masukkan kode room lawan."
 horizontal_alignment = 1
 autowrap_mode = 2
-
-[node name="ManualRow" type="HBoxContainer" parent="CenterWrap/V"]
-visible = false
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="IpEdit" type="LineEdit" parent="CenterWrap/V/ManualRow"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_input")
-theme_override_styles/focus = SubResource("StyleBoxFlat_input_focus")
-placeholder_text = "IP host, misal 192.168.1.10"
-
-[node name="BtnIp" type="Button" parent="CenterWrap/V/ManualRow"]
-custom_minimum_size = Vector2(130, 44)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.96, 0.98, 0.98, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_play_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_play_pressed")
-text = "Sambung"
 
 [node name="Footer" type="HBoxContainer" parent="CenterWrap/V"]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
-
-[node name="BtnManual" type="Button" parent="CenterWrap/V/Footer"]
-custom_minimum_size = Vector2(220, 46)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-toggle_mode = true
-theme_override_colors/font_color = Color(0.84, 0.89, 0.94, 1)
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Koneksi Manual (IP)"
 
 [node name="BtnBack" type="Button" parent="CenterWrap/V/Footer"]
 custom_minimum_size = Vector2(220, 46)

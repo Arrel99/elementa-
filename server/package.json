@@ -1,0 +1,12 @@
+{
+  "name": "elementa-relay",
+  "version": "1.0.0",
+  "description": "WebSocket Room-Code Relay Server untuk Elementa 2-Player Online",
+  "main": "relay.js",
+  "scripts": {
+    "start": "node relay.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
